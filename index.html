@@ -350,6 +350,18 @@
   <!-- Exemplo: <source src="musica.mp3" type="audio/mpeg" /> -->
   <source src="musica.mp3" type="audio/mpeg" />
 </audio>
+<script>
+function iniciarSite() {
+    // Esconde a tela de clique
+    document.getElementById('overlay').style.display = 'none';
+    
+    // Toca a música
+    var musica = document.getElementById('musica-romantica');
+    musica.play().catch(function(error) {
+        console.log("O navegador bloqueou o autoplay: ", error);
+    });
+}
+</script>
 
 <!-- HERO -->
 <section id="hero">
