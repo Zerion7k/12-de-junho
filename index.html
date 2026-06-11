@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feliz Dia dos Namorados 💜</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --deep:    #0a0a1a;
+      --mid:     #12122a;
+      --panel:   #1a1a38;
+      --accent:  #c084fc;
+      --gold:    #fbbf24;
+      --muted:   #a0a0c0;
+      --white:   #f0eeff;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--deep);
+      color: var(--white);
+      font-family: 'Lato', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    /* ── ESTRELAS ── */
+    #stars-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── PLAYER DE MÚSICA ── */
+    #music-player {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: rgba(26,26,56,0.9);
+      border: 1px solid rgba(192,132,252,0.3);
+      border-radius: 50px;
+      padding: 0.6rem 1.2rem 0.6rem 0.6rem;
+      backdrop-filter: blur(12px);
+    }
+    #music-player button {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.2s;
+    }
+    #music-player button:hover { transform: scale(1.1); }
+    #music-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      max-width: 140px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #music-label span { display: block; color: var(--white); font-weight: 400; }
+
+    /* ── SEÇÕES ── */
+    section {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+    }
+    .heart-pulse {
+      font-size: 4rem;
+      animation: pulse 1.6s ease-in-out infinite;
+      display: block;
+      margin-bottom: 1rem;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50%       { transform: scale(1.18); }
+    }
+    #hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.4rem, 7vw, 5rem);
+      font-weight: 400;
+      line-height: 1.15;
+      letter-spacing: 0.02em;
+    }
+    #hero h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+    .hero-date {
+      margin-top: 1.2rem;
+      font-size: 0.95rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .scroll-hint {
+      margin-top: 3rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      animation: fadeInUp 1s 1.5s both;
+    }
+    .scroll-hint::after {
+      content: '';
+      display: block;
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(to bottom, var(--accent), transparent);
+      margin: 0.6rem auto 0;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── MENSAGEM ── */
+    #mensagem {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 6rem 2rem;
+      text-align: center;
+    }
+    .section-eyebrow {
+      font-size: 0.78rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+    }
+    #mensagem blockquote {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.2rem, 3.5vw, 1.8rem);
+      font-style: italic;
+      line-height: 1.7;
+      color: var(--white);
+    }
+    #mensagem p.body-text {
+      margin-top: 2rem;
+      font-size: 1.05rem;
+      line-height: 1.9;
+      color: var(--muted);
+    }
+
+    /* ── GALERIA DE FOTOS ── */
+    #galeria {
+      padding: 5rem 2rem;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    #galeria h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 400;
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.2rem;
+    }
+    .photo-card {
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--panel);
+      border: 1px solid rgba(192,132,252,0.15);
+      transition: transform 0.3s, border-color 0.3s;
+    }
+    .photo-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(192,132,252,0.5);
+    }
+    .photo-card .thumb {
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      display: block;
+    }
+    /* placeholder quando não há foto */
+    .photo-card .thumb-placeholder {
+      width: 100%;
+      aspect-ratio: 4/3;
+      background: linear-gradient(135deg, #1a1a38 0%, #2a1a4a 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      color: rgba(192,132,252,0.4);
+      font-size: 2.5rem;
+    }
+    .photo-card .thumb-placeholder small {
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      color: rgba(192,132,252,0.35);
+    }
+    .photo-card .caption {
+      padding: 0.9rem 1rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    /* ── LINHA DO TEMPO ── */
+    #timeline {
+      padding: 5rem 2rem;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    #timeline h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 400;
+      text-align: center;
+      margin-bottom: 3.5rem;
+    }
+    .timeline-item {
+      display: flex;
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+      align-items: flex-start;
+    }
+    .tl-dot {
+      flex-shrink: 0;
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-top: 4px;
+      box-shadow: 0 0 12px rgba(192,132,252,0.6);
+    }
+    .tl-line {
+      flex-shrink: 0;
+      width: 1px;
+      background: rgba(192,132,252,0.2);
+      align-self: stretch;
+      margin-top: 18px;
+      margin-left: 6px;
+    }
+    .tl-content { flex: 1; }
+    .tl-date {
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.3rem;
+    }
+    .tl-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      margin-bottom: 0.4rem;
+    }
+    .tl-desc {
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* ── CARTA FINAL ── */
+    #carta {
+      padding: 6rem 2rem 8rem;
+      max-width: 680px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .carta-box {
+      background: var(--panel);
+      border: 1px solid rgba(192,132,252,0.25);
+      border-radius: 20px;
+      padding: 3rem 2.5rem;
+    }
+    .carta-box h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      font-weight: 400;
+      margin-bottom: 1.8rem;
+      color: var(--accent);
+    }
+    .carta-box p {
+      font-size: 1.02rem;
+      line-height: 2;
+      color: var(--muted);
+      margin-bottom: 1.2rem;
+    }
+    .carta-box .assinatura {
+      margin-top: 2rem;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.3rem;
+      color: var(--white);
+    }
+    .stars-divider {
+      text-align: center;
+      margin: 4rem 0 2rem;
+      color: rgba(192,132,252,0.4);
+      letter-spacing: 0.6em;
+      font-size: 0.75rem;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative; z-index: 1;
+      text-align: center;
+      padding: 2rem;
+      font-size: 0.78rem;
+      color: rgba(160,160,192,0.4);
+      letter-spacing: 0.1em;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+
+<!-- PLAYER DE MÚSICA -->
+<div id="music-player">
+  <button id="play-btn" aria-label="Tocar ou pausar música">▶</button>
+  <div id="music-label">
+    <span id="song-title">Nossa música</span>
+    <!-- Troque o src pelo caminho do seu arquivo de música -->
+  </div>
+</div>
+<audio id="audio" loop>
+  <!-- ✏️ TROQUE O SRC ABAIXO PELO CAMINHO DA SUA MÚSICA -->
+  <!-- Exemplo: <source src="musica.mp3" type="audio/mpeg" /> -->
+  <source src="musica.mp3" type="audio/mpeg" />
+</audio>
+
+<!-- HERO -->
+<section id="hero">
+  <span class="heart-pulse">💜</span>
+  <h1>
+    <!-- ✏️ TROQUE PELOS NOMES DO CASAL -->
+    <em>Eric</em> &amp; <em>Miss</em>
+  </h1>
+  <p class="hero-date">12 de junho · Dia dos Namorados</p>
+  <p class="scroll-hint">Role para baixo</p>
+</section>
+
+<!-- MENSAGEM PRINCIPAL -->
+<section id="mensagem">
+  <p class="section-eyebrow">✦ Para você ✦</p>
+  <blockquote>
+    <!-- ✏️ TROQUE PELO SEU TEXTO DE ABERTURA -->
+    "Você é o melhor capítulo da minha história — e mal posso esperar pelos próximos."
+  </blockquote>
+  <p class="body-text">
+    <!-- ✏️ TROQUE PELO SEU TEXTO PERSONALIZADO -->
+    Há momentos que ficam gravados para sempre: a primeira call, o primeiro sorriso, a primeira gargalhada, aquela sensação de que o mundo ficou maior quando você chegou. Este espaço é todo seu — porque nosso relacionamento é celebrado todos os dias.
+  </p>
+</section>
+
+<!-- GALERIA DE FOTOS -->
+<section id="galeria">
+  <p class="section-eyebrow" style="text-align:center">✦ Nossa história em fotos ✦</p>
+  <h2>Momentos que guardo com carinho</h2>
+  <div class="gallery-grid">
+
+    <!-- ✏️ FOTO 1: troque src="foto1.jpg" e o caption -->
+    <div class="photo-card">
+      <img class="thumb" src="foto1.jpeg" alt="Nossa primeira foto juntos" />
+      <p class="caption">Nossa primeira foto juntos ✨</p>
+    </div>
+
+    <!-- ✏️ FOTO 2 -->
+    <div class="photo-card">
+      <img class="thumb" src="foto2.jpeg" alt="Nossa viagem inesquecível" />
+      <p class="caption">Aquela viagem inesquecível 🌙</p>
+    </div>
+
+    <!-- ✏️ FOTO 3 -->
+    <div class="photo-card">
+      <img class="thumb" src="foto3.jpeg" alt="Meu momento favorito contigo" />
+      <p class="caption">Meu momento favorito contigo 💜</p>
+    </div>
+
+    <!-- ✏️ FOTO 4 -->
+    <div class="photo-card">
+      <img class="thumb" src="foto4.jpeg" alt="Tantos planos pela frente" />
+      <p class="caption">Tantos planos pela frente 🌟</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- LINHA DO TEMPO -->
+<section id="timeline">
+  <p class="section-eyebrow" style="text-align:center">✦ Nossa linha do tempo ✦</p>
+  <h2>Os dias que mudaram tudo</h2>
+
+  <div class="timeline-item">
+    <div>
+      <div class="tl-dot"></div>
+    </div>
+    <div class="tl-content">
+      <!-- ✏️ TROQUE AS DATAS E TEXTOS -->
+      <p class="tl-date">23/07/2025</p>
+      <h3 class="tl-title">O dia que te mandei a primeira mensagem</h3>
+      <p class="tl-desc">Você postou um story do bonequinho do Harry Pottaaaa kkkk, a deixa perfeita para que eu soltasse meu papinho.</p>
+    </div>
+  </div>
+
+  <div class="timeline-item">
+    <div>
+      <div class="tl-dot"></div>
+    </div>
+    <div class="tl-content">
+      <p class="tl-date">20/11/2025</p>
+      <h3 class="tl-title">Nosso primeiro encontro</h3>
+      <p class="tl-desc"> Lembra como vc ficou nervosa, tenho ate hj o video da sua mãozinha tremendo haha, quando cheguei ao aeroporto você estava sentadinha lá, e eu simplesmente parei ao seu lado e não disse uma palavra.</p>
+    </div>
+  </div>
+
+  <div class="timeline-item">
+    <div>
+      <div class="tl-dot"></div>
+    </div>
+    <div class="tl-content">
+      <p class="tl-date">Não sei ao certo kkkkk</p>
+      <h3 class="tl-title">O dia em que ficamos juntos</h3>
+      <p class="tl-desc">Nosso date no Mineirinho foi perfeito, lembra? uma das melhores noites ao seu lado.</p>
+    </div>
+  </div>
+
+  <div class="timeline-item">
+    <div>
+      <div class="tl-dot"></div>
+    </div>
+    <div class="tl-content">
+      <p class="tl-date">Hoje 💜</p>
+      <h3 class="tl-title">Dia dos Namorados</h3>
+      <p class="tl-desc">E aqui estamos. Mais apaixonados do que nunca, com tantos capítulos ainda por escrever.</p>
+    </div>
+  </div>
+
+</section>
+
+<!-- CARTA FINAL -->
+<section id="carta">
+  <div class="stars-divider">✦ ✦ ✦</div>
+  <div class="carta-box">
+    <h2>Uma carta pra você</h2>
+    <p>
+      <!-- ✏️ TROQUE PELO SEU TEXTO DA CARTA -->
+      Olhar para trás e ver tudo o que já vivemos até aqui me dá uma certeza linda: escolher você todos os dias é a melhor decisão da minha vida. Cada foto nossa carrega um pedaço da nossa história, dos nossos risos e do futuro que estamos construindo juntos, lado a lado. Feliz Dia dos Namorados! Te amo daqui até a eternidade. ✨❤️
+    </p>
+    <p>
+      Obrigado por cada conversa, por cada silêncio que não precisa de palavras, por cada momento que compartilhamos.
+    </p>
+    <p>
+      Feliz Dia dos Namorados. Te amo mais do que qualquer frase consegue carregar.
+    </p>
+    <p class="assinatura">
+      Com todo o amor,<br />
+      <!-- ✏️ TROQUE PELO SEU NOME -->
+      Eric Góes 💜
+    </p>
+  </div>
+</section>
+
+<footer>feito com muito amor · 12 de junho</footer>
+
+<script>
+/* ── CANVAS DE ESTRELAS ── */
+(function(){
+  const canvas = document.getElementById('stars-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, stars = [];
+  const N = 220;
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function initStars() {
+    stars = [];
+    for (let i = 0; i < N; i++) {
+      stars.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 1.4 + 0.3,
+        a: Math.random(),
+        speed: Math.random() * 0.008 + 0.003,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+  }
+
+  let t = 0;
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    t += 0.012;
+    stars.forEach(s => {
+      const alpha = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(t * s.speed * 60 + s.phase));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(192,132,252,${alpha})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', () => { resize(); initStars(); });
+  resize(); initStars(); draw();
+})();
+
+/* ── PLAYER DE MÚSICA ── */
+(function(){
+  const audio = document.getElementById('audio');
+  const btn   = document.getElementById('play-btn');
+
+  btn.addEventListener('click', () => {
+    if (audio.paused) {
+      audio.play().catch(() => {});
+      btn.textContent = '⏸';
+    } else {
+      audio.pause();
+      btn.textContent = '▶';
+    }
+  });
+
+  /* Tenta tocar automaticamente (funciona em alguns navegadores) */
+  document.addEventListener('click', function autoPlay() {
+    if (audio.paused) {
+      audio.play().then(() => { btn.textContent = '⏸'; }).catch(() => {});
+    }
+    document.removeEventListener('click', autoPlay);
+  }, { once: true });
+})();
+
+/* ── FADE-IN nas seções ao rolar ── */
+(function(){
+  const els = document.querySelectorAll('section, .photo-card, .timeline-item, .carta-box');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  els.forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(24px)';
+    el.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
+    obs.observe(el);
+  });
+})();
+</script>
+
+</body>
+</html>
